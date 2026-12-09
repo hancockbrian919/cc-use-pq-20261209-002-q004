@@ -31,6 +31,8 @@ test('档案目录和发布历史提供独立状态，读取返回隔离副本',
   assert.deepEqual(studio.home().map(item => [item.id, item.head, item.count]), [
     ['studio', 1, 11],
     ['portable', 1, 6],
+    ['member-lin', 1, 11],
+    ['member-an', 1, 12],
   ]);
   const snapshot = studio.read('studio', 1);
   snapshot.version.snapshot.bindings.length = 0;
@@ -128,7 +130,7 @@ test('竞争正式版本只接受一次，其他档案可独立前进', async t 
   ]);
   assert.deepEqual(results.map(result => result.status), ['fulfilled', 'rejected', 'fulfilled']);
   assert.equal(results[1].reason.code, 'head-moved');
-  assert.deepEqual(studio.home().map(profile => profile.head), [2, 2]);
+  assert.deepEqual(studio.home().map(profile => profile.head), [2, 2, 1, 1]);
   assert.equal(studio.export('studio').bindings.find(row => row.id === 'heading').sequence[1], 'KeyX');
   assert.equal(studio.export('portable').gap, 780);
 });

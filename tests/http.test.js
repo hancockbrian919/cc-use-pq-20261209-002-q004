@@ -38,7 +38,7 @@ test('正式档案、历史与导出在同一 HTTP 版本契约下可读', async
   const index = await fetch(origin + '/api/profiles');
   assert.equal(index.headers.get('cache-control'), 'no-store');
   const profiles = await index.json();
-  assert.deepEqual(profiles.map(item => item.id), ['studio', 'portable']);
+  assert.deepEqual(profiles.map(item => item.id), ['studio', 'portable', 'member-lin', 'member-an']);
   const base = origin + '/api/profiles/studio';
   const record = await fetch(base + '?version=1').then(response => response.json());
   assert.equal(record.version.number, 1);

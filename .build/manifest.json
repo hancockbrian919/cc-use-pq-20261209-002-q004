@@ -1,0 +1,58 @@
+{
+  "schema": 1,
+  "bundles": {
+    "full": [
+      {
+        "file": "entry.js",
+        "module": "entry.js",
+        "kind": "entry",
+        "bytes": 43246,
+        "sha256": "5a950453ad807f3e85d4a0d6e58c9ad5c0d983a18437854ef0cd358e6b3c55c6"
+      }
+    ],
+    "split": [
+      {
+        "file": "adopt-cea5e1ba.js",
+        "module": "adopt.js",
+        "kind": "feature",
+        "bytes": 17713,
+        "sha256": "91e70153b6dc4f8122642abf585e1d1d3639cbe2a89c619be118c84dc784ca3a"
+      },
+      {
+        "file": "editor-ba82e3a2.js",
+        "module": "editor.js",
+        "kind": "feature",
+        "bytes": 6911,
+        "sha256": "9594b5ef664f254fe626f3ff176731b5110c7568b4aee4748102be7cd9b36b81"
+      },
+      {
+        "file": "entry.js",
+        "module": "entry.js",
+        "kind": "entry",
+        "bytes": 10689,
+        "sha256": "de739fc475fefead984bd4535164650d6410c0337b0951ba8c5d761f593be8ee"
+      },
+      {
+        "file": "team-client-11008012.js",
+        "module": null,
+        "kind": "shared",
+        "bytes": 1503,
+        "sha256": "25db54149eb32afdf8aab70022c629983c5b35255387e7b16b7c68e458c6d6a1"
+      },
+      {
+        "file": "team-view-31d8aec6.js",
+        "module": "team-view.js",
+        "kind": "feature",
+        "bytes": 2139,
+        "sha256": "fdf1be3e856cbd16565e2458b871826a29152c6f34132f4f5e20aa0b7fbad207"
+      },
+      {
+        "file": "trial-view-eb6774bb.js",
+        "module": "trial-view.js",
+        "kind": "feature",
+        "bytes": 4902,
+        "sha256": "de5a858704dc99b2aaa7304ffc1fceea839b38d496de9cb7383bd3ae011ee251"
+      }
+    ]
+  }
+}

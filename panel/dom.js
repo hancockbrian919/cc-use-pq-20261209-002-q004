@@ -49,3 +49,29 @@ export function reportError(element, error) {
 export function localDate(timestamp) {
   return new Intl.DateTimeFormat('zh-CN', { dateStyle: 'short', timeStyle: 'short' }).format(new Date(timestamp));
 }
+
+export function sequenceText(sequence) {
+  return Array.isArray(sequence) ? sequence.join(' ') : '';
+}
+
+// 绑定来源标记：团队继承、个人覆盖、个人新增或团队已删除但个人明确保留。
+export function sourceTag(source) {
+  if (!source || typeof source !== 'object') return null;
+  const original = sequenceText(source.original);
+  let text;
+  let className = 'source-tag';
+  if (source.kind === 'retained') {
+    className += ' retained';
+    text = '个人明确保留 · 团队 v' + (source.teamVersion ?? '?') + ' 已删原绑定' + (original ? '（原 ' + original + '）' : '');
+  } else if (source.kind === 'personal') {
+    className += ' personal';
+    text = '个人覆盖 · 基于团队 v' + (source.teamVersion ?? '?') + (original ? '（原 ' + original + '）' : '');
+  } else if (source.kind === 'personal-add') {
+    className += ' personal-add';
+    text = '个人新增';
+  } else {
+    className += ' team';
+    text = '团队 v' + (source.teamVersion ?? '');
+  }
+  return node('span', { className, title: text }, text);
+}

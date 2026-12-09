@@ -6,9 +6,12 @@ const views = {
   overview: async () => ({ render: renderOverview }),
   editor: () => import('./editor.js'),
   trial: () => import('./trial-view.js'),
+  adopt: () => import('./adopt.js'),
+  team: () => import('./team-view.js'),
 };
 
 const sidebar = document.querySelector('#profiles');
+const teamEntry = document.querySelector('#team-entry');
 const title = document.querySelector('#profile-title');
 const subtitle = document.querySelector('#profile-subtitle');
 const status = document.querySelector('#status');
@@ -21,6 +24,7 @@ let currentId;
 let currentView = 'overview';
 let trialVersion;
 let trialDraft = false;
+let adoptTarget;
 
 function labelFor(list, id) {
   return list.find(value => value.id === id)?.label ?? id;
@@ -32,6 +36,7 @@ function renderSidebar(profiles) {
       currentId = profile.id;
       trialVersion = undefined;
       trialDraft = false;
+      adoptTarget = undefined;
       show('overview');
     }, 'profile-choice');
     choose.setAttribute('aria-current', String(profile.id === currentId));
@@ -44,6 +49,15 @@ function openTrial(version, draft = false) {
   trialVersion = version;
   trialDraft = draft;
   return show('trial');
+}
+
+function openAdopt(teamVersion) {
+  adoptTarget = teamVersion ?? undefined;
+  return show('adopt');
+}
+
+function openTeam() {
+  return show('team');
 }
 
 async function show(view) {
@@ -74,10 +88,14 @@ async function show(view) {
       api,
       catalog,
       profile,
+      title,
+      subtitle,
+      signal,
       active,
       draft: drafts.get(id),
       draftTrial: trialDraft,
       trialVersion,
+      adoptTarget,
       labels: {
         action: action => labelFor(catalog.actions, action),
         scope: scope => labelFor(catalog.scopes, scope),
@@ -86,6 +104,8 @@ async function show(view) {
       saveDraft: draft => drafts.set(id, draft),
       forgetDraft: () => drafts.delete(id),
       openTrial,
+      openAdopt,
+      openTeam,
       published: () => show('overview'),
     };
     await module.render(viewContext);
@@ -105,8 +125,14 @@ navigation.addEventListener('click', event => {
   if (view && currentId && view !== currentView) {
     trialVersion = undefined;
     trialDraft = false;
+    adoptTarget = undefined;
     show(view);
   }
+});
+
+teamEntry?.addEventListener('click', () => {
+  adoptTarget = undefined;
+  show('team');
 });
 
 try {

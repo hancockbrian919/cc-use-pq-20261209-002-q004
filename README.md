@@ -7,9 +7,10 @@
 使用 Node.js 22.23.4 和锁定的依赖。运行环境自带 Chromium 1194 时，可以离线执行以下命令。
 
 - `npm start` 打开工作台，默认访问 `http://127.0.0.1:4173`。
-- `npm test` 执行规则、时序、并发发布、重启读取及 HTTP 契约测试。
+- `npm test` 执行规则、时序、并发发布、重启读取、团队采纳及 HTTP 契约测试。
 - `npm run build` 将两种发布包及资源清单写到 `.build/`。
-- `npm run acceptance` 用真实 Chromium 测量首次打开、打开编辑器和进入试按的脚本传输量，同时校验两种发布完成同样的业务操作。检测值还包括浏览器任务、脚本及布局耗时。验收在一次性目录运行。
+- `npm run acceptance` 用真实 Chromium 测量首次打开、打开编辑器和进入试按的脚本传输量，同时校验两种发布完成同样的业务操作，并断言 split 首屏到个人正式配置的脚本传输不超过 12 KiB。检测值还包括浏览器任务、脚本及布局耗时。验收在一次性目录运行。
+- `npm run acceptance:team` 用真实 Chromium 走查团队采纳的有更新/无更新场景、草稿带往指定团队版本试按、采纳版本可见性、团队历史有界读取与 12 KiB 预算。
 
 可用 `PORT` 更改监听端口，用 `STUDIO_STATE` 选择档案文件。一个工作台进程负责该档案文件。要使用另一份兼容的 Chromium，设置 `CHROMIUM_EXECUTABLE` 为可执行文件的路径。默认页面按需加载功能，通过 `/?delivery=full` 可以查看整包版本。
 
@@ -30,8 +31,27 @@
 
 试按也支持 `cancel` 取消和以 `~` 开头的重复按键事件。档案历史可直接下载各版本，试按界面可选择相同版本作为来源。
 
+## 团队共用配置与采纳
+
+工作台内置一份团队正式配置（种子为团队 v1–v3）和两位成员档案：`member-lin`（林，依据团队 v1，把保存动作改到习惯键 `Control+KeyJ`，并把团队后来删除的对齐绑定改成 `Control+KeyA` 个人保留）与 `member-an`（安，已采纳团队 v3，无更新）。团队 v2 保留 `Control+KeyS` 原保存动作，并在撰写场景给 `Control+KeyJ` 增加查询笔记用途；团队 v3 删除对齐动作的原绑定 `NumpadAdd` 并新增缩放选区。
+
+- 侧栏「团队共用配置」是团队的正常阅读入口：查看团队当前正式配置、发布记录，导出任意团队版本；查看团队版本不会改动任何个人正式配置。
+- 在个人页「正式配置」点击「采用团队版本」（或导航栏「团队采纳」）打开采用界面。界面先做三方核对（个人所依据的团队基线 → 指定团队目标版本 ↔ 个人正式版或编辑草稿），并分成三组：
+  - **团队变化将实际生效**：团队新增/修改/删除中与个人覆盖不冲突的部分；
+  - **个人覆盖仍能沿用**：团队未改动而个人修改过的绑定，含来源标记；
+  - **需要你选择**：同一绑定双方都修改、同序列场景重叠碰撞等，必须逐项选择后才能采纳。
+- 团队目标版本删除某动作原绑定、而个人已明确保留（修改过）该动作时，该行进入「团队已删除但你明确保留的动作」表，明确显示**来源**（如「个人明确保留 · 团队 v3 已删原绑定（原 NumpadAdd）」）与**在个人版里的结果**（动作、场景、键序列）。
+- 成员正在编辑的个人草稿会自动带入核对；可选择团队 v2/v3 等指定版本，在采用界面内用事件序列试按合并结果（报告标明所用团队版本与「个人草稿」来源）。团队连续发布多版时，版本选择只加载最近 8 条元数据，更早版本可用版本号指定；所有快照合并都在服务端完成，浏览器不逐版读取团队历史。
+- 「确认采用」需要填写说明并完成全部选择；成功后发布新的个人正式版本，版本记录保存 `teamAdopted`（本次实际采用的团队版本）、`teamBase`（核对基线）与每个个人绑定的来源。成功页与个人发布记录都会显示实际采用的团队版本。个人已发布的旧版本仍是独立快照，团队更新后照样可以导出和试按。
+
+`npm run acceptance:team` 用真实 Chromium 走查上述有更新（林，含草稿、碰撞选择、试按与采纳）和无更新（安）场景，对照 `split`/`full` 两条冷缓存路径，断言从打开首页到选中个人正式配置时 split 累计脚本传输不超过 12 KiB（约 10.7 KiB 入口），并在团队历史增长到 23 版时校验采用界面读取的团队历史版本数不随历史增长。
+
 ## HTTP 接口
 
 `GET /api/catalog` 返回配列、场景、动作及试按样本。`GET /api/profiles` 返回档案列表。`GET /api/profiles/<id>`、`GET /api/profiles/<id>/history` 和 `GET /api/profiles/<id>/export?version=<版本>` 分别读取档案、历史及导出。读取档案时也可通过 `version` 选择具体正式版本。
+
+团队配置使用独立入口：`GET /api/team`（可带 `version`）、`GET /api/team/history`、`GET /api/team/export?version=<版本>`，以及 `POST /api/team/publish`（请求体与个人发布相同，带 `base`、`draft`、`note`）。
+
+采纳团队版本是三个可办理接口：`POST /api/profiles/<id>/adopt/plan` 接收 `{ teamVersion?, baseTeamVersion?, draft?, decisions? }`，返回三方分类（`effective`/`kept`/`retained`/`choices`）、合并快照 `merged`、阻塞与警告、最近团队版本窗口 `recent` 与 `adoptable`；`POST /api/profiles/<id>/adopt/trial` 额外接收 `scope` 与按时间排序的 `events`，返回基于指定团队版本与个人草稿合并结果的试按报告（`teamVersion` 标明目标版本）；`POST /api/profiles/<id>/adopt` 还需 `note` 与已完成的 `decisions`，成功返回新个人版本（201）及 `adoption.teamVersion`。存在未完成选择时返回 409 `decision-required`，合并仍有阻塞时返回 422 `blocking`。
 
 同一路径下用 JSON 请求 `POST /preview`，带 `base` 和 `draft`。向 `POST /publish` 补充 `note` 提交正式版。向 `POST /trial` 发送 `scope` 和按时间排序的 `events`，可指定 `version` 试按旧版，也可在指定基线版本时附带 `draft`。事件类型包括 `key`、`scope`、`wait` 和 `cancel`。档案读取返回的 `snapshot` 使用与草稿相同的结构。

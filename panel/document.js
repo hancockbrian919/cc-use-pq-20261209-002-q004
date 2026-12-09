@@ -16,6 +16,12 @@ export function documentFor(mode) {
   <aside class="sidebar" aria-label="档案">
     <h2>工作档案</h2>
     <div id="profiles"><p class="muted">正在载入档案</p></div>
+    <div class="team-entry">
+      <button type="button" id="team-entry" class="team-entry-button" aria-label="打开团队共用配置阅读页">
+        <span class="team-entry-title"><span class="team-mark" aria-hidden="true">团</span>团队共用配置</span>
+        <span class="team-entry-sub">团队正式版本 · 阅读 · 导出 · 采纳</span>
+      </button>
+    </div>
   </aside>
   <section class="content" aria-labelledby="profile-title">
     <div class="profile-header">
@@ -26,6 +32,7 @@ export function documentFor(mode) {
       <button type="button" data-view="overview">正式配置</button>
       <button type="button" data-view="editor">编辑绑定</button>
       <button type="button" data-view="trial">试按回放</button>
+      <button type="button" data-view="adopt">团队采纳</button>
     </nav>
     <p id="status" role="status" aria-live="polite"></p>
     <div id="view"></div>

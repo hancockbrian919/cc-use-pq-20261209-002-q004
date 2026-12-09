@@ -98,6 +98,9 @@ export function verifyParity(full, split) {
   assert.equal(full.initial.scripts.length, 1);
   assert.equal(split.initial.scripts.length, 1);
   assert.ok(split.initial.jsBytes > 0 && split.initial.jsBytes < full.initial.jsBytes * 0.66);
+  // 冷缓存按需路径：从打开首页到个人正式配置可操作，累计脚本传输不得超过 12 KiB。
+  assert.ok(split.initial.jsBytes <= 12 * 1024,
+    'split 首屏脚本传输 ' + split.initial.jsBytes + ' 字节超过 12 KiB 预算');
   assert.deepEqual(newlyLoaded(full.initial, full.trial), []);
   assert.ok(newlyLoaded(split.initial, split.editor).some(path => path.includes('/editor-')));
   assert.ok(newlyLoaded(split.editor, split.trial).some(path => path.includes('/trial-view-')));

@@ -94,6 +94,42 @@ async function profileRoute(studio, request, reply, url, id, operation) {
   }
 }
 
+async function teamRoute(studio, request, reply, url, operation) {
+  switch (operation) {
+    case undefined:
+      requiredMethod(request, 'GET');
+      return json(reply, 200, studio.teamRead(versionFrom(url)));
+    case 'history':
+      requiredMethod(request, 'GET');
+      return json(reply, 200, studio.teamHistory());
+    case 'export': {
+      requiredMethod(request, 'GET');
+      const record = studio.teamExport(versionFrom(url));
+      return json(reply, 200, record, {
+        'Content-Disposition': 'attachment; filename="team-v' + record.version + '.json"',
+      });
+    }
+    case 'publish':
+      requiredMethod(request, 'POST');
+      return json(reply, 201, await studio.publishTeam(await bodyFrom(request)));
+    default:
+      throw new WorkbenchError(404, 'route', '此路径不存在');
+  }
+}
+
+async function adoptRoute(studio, request, reply, id, operation) {
+  if (operation === 'plan') {
+    requiredMethod(request, 'POST');
+    return json(reply, 200, studio.adoptionPlan(id, await bodyFrom(request)));
+  }
+  if (operation === 'trial') {
+    requiredMethod(request, 'POST');
+    return json(reply, 200, studio.adoptionTrial(id, await bodyFrom(request)));
+  }
+  requiredMethod(request, 'POST');
+  return json(reply, 201, await studio.adopt(id, await bodyFrom(request)));
+}
+
 export async function createWorkbench(studio, release, log = console) {
   const stylesheet = await readFile(new URL('../panel/studio.css', import.meta.url));
   return createServer(async (request, reply) => {
@@ -135,6 +171,10 @@ export async function createWorkbench(studio, release, log = console) {
         requiredMethod(request, 'GET');
         return json(reply, 200, studio.home());
       }
+      const teamMatch = path.match(/^\/api\/team(?:\/([a-z]+))?$/);
+      if (teamMatch) return await teamRoute(studio, request, reply, url, teamMatch[1]);
+      const adoptMatch = path.match(/^\/api\/profiles\/([a-z][a-z0-9-]*)\/adopt(?:\/(plan|trial))?$/);
+      if (adoptMatch) return await adoptRoute(studio, request, reply, adoptMatch[1], adoptMatch[2]);
       const profile = path.match(/^\/api\/profiles\/([a-z][a-z0-9-]*)(?:\/([a-z]+))?$/);
       if (profile) return await profileRoute(studio, request, reply, url, profile[1], profile[2]);
       throw new WorkbenchError(404, 'route', '此路径不存在');
